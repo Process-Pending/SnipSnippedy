@@ -33,7 +33,11 @@ else
             echo "Install Xcode or Apple Command Line Tools with a macOS 26 or newer SDK." >&2
             exit 1
         }
-        sdk="$(xcrun --sdk macosx26 --show-sdk-path 2>/dev/null || xcrun --sdk macosx --show-sdk-path)"
+        toolchain="$(cd "$(dirname "$swiftc")/../.." && pwd)"
+        sdk="$toolchain/SDKs/MacOSX26.sdk"
+        if [[ ! -d "$sdk" ]]; then
+            sdk="$(xcrun --sdk macosx --show-sdk-path)"
+        fi
         lipo_command=(xcrun lipo)
     fi
 

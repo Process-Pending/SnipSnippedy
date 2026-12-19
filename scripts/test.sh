@@ -17,7 +17,10 @@ else
         exit 1
     }
     toolchain="$(cd "$(dirname "$swiftc")/../.." && pwd)"
-    sdk="$(xcrun --sdk macosx26 --show-sdk-path 2>/dev/null || xcrun --sdk macosx --show-sdk-path)"
+    sdk="$toolchain/SDKs/MacOSX26.sdk"
+    if [[ ! -d "$sdk" ]]; then
+        sdk="$(xcrun --sdk macosx --show-sdk-path)"
+    fi
 fi
 
 frameworks="$toolchain/Library/Developer/Frameworks"
