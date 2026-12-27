@@ -23,6 +23,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var capture: CaptureSession?
     private var settingsWindow: NSWindow?
+    private var aboutWindow: NSWindow?
     private var editorWindows: [NSWindow] = []
     private var captureTask: Task<Void, Never>?
     private var requestID: UUID?
@@ -112,15 +113,40 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func showAbout() {
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        let credits = NSAttributedString(string: "Developed by \(Brand.developer)", attributes: [
-            .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
-            .foregroundColor: NSColor.labelColor,
-            .paragraphStyle: paragraph
-        ])
-        NSApp.activate()
-        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+        let websiteButton = NSButton(title: "Process Pending website", target: self,
+                                     action: #selector(openWebsite))
+        websiteButton.isBordered = false
+        websiteButton.setAccessibilityLabel("Process Pending website")
+        NSApp.activate(ignoringOtherApps: true)
+        showAboutWindow(websiteButton: websiteButton)
+    }
+
+    @objc private func openWebsite() { SupportLinks.open(SupportLinks.website) }
+
+    @objc private func openBugReport() { SupportLinks.open(SupportLinks.bugReport) }
+
+    private func showAboutWindow(websiteButton: NSButton) {
+        let helpButton = NSButton(title: "Report a bug", target: self, action: #selector(openBugReport))
+        helpButton.bezelStyle = .rounded
+        helpButton.setAccessibilityLabel("Report a bug")
+        let developer = NSTextField(labelWithString: "Developed by \(Brand.developer)")
+        developer.alignment = .center
+        developer.setAccessibilityLabel("Developed by \(Brand.developer)")
+        let stack = NSStackView(views: [developer, websiteButton, helpButton])
+        stack.orientation = .vertical
+        stack.alignment = .centerX
+        stack.spacing = 10
+        if aboutWindow == nil {
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 130),
+                                  styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            window.title = "About SnipSnippedy"
+            window.contentView = stack
+            window.center()
+            window.isReleasedWhenClosed = false
+            aboutWindow = window
+        }
+        aboutWindow?.contentView = stack
+        aboutWindow?.makeKeyAndOrderFront(nil)
     }
 
     @objc private func captureFromMenu() {
