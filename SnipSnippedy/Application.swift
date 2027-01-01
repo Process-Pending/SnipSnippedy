@@ -125,19 +125,29 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func openBugReport() { SupportLinks.open(SupportLinks.bugReport) }
 
+    @objc private func buyCoffee() {
+        if let url = SupportLinks.coffee { SupportLinks.open(url) }
+    }
+
     private func showAboutWindow(websiteButton: NSButton) {
+        let coffeeButton = NSButton(title: "Buy me a coffee", target: self, action: #selector(buyCoffee))
+        coffeeButton.bezelStyle = .rounded
+        coffeeButton.image = NSImage(systemSymbolName: "cup.and.saucer", accessibilityDescription: nil)
+        coffeeButton.imagePosition = .imageLeading
+        coffeeButton.isEnabled = SupportLinks.coffee != nil
+        coffeeButton.setAccessibilityLabel("Buy me a coffee with PayPal")
         let helpButton = NSButton(title: "Report a bug", target: self, action: #selector(openBugReport))
         helpButton.bezelStyle = .rounded
         helpButton.setAccessibilityLabel("Report a bug")
         let developer = NSTextField(labelWithString: "Developed by \(Brand.developer)")
         developer.alignment = .center
         developer.setAccessibilityLabel("Developed by \(Brand.developer)")
-        let stack = NSStackView(views: [developer, websiteButton, helpButton])
+        let stack = NSStackView(views: [developer, websiteButton, helpButton, coffeeButton])
         stack.orientation = .vertical
         stack.alignment = .centerX
         stack.spacing = 10
         if aboutWindow == nil {
-            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 130),
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 180),
                                   styleMask: [.titled, .closable], backing: .buffered, defer: false)
             window.title = "About SnipSnippedy"
             window.contentView = stack

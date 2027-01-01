@@ -21,6 +21,8 @@ Markup includes drawing, highlighting, arrows, lines, rectangles, ellipses, text
 
 **Settings** controls the global shortcut, default export format and folder, and launch at login. The Save dialog also allows a different format for an individual export.
 
+The About window includes a **Buy me a coffee** button. Set `CoffeePayPalURL` in `SnipSnippedy/Info.plist` to your public HTTPS PayPal.Me or PayPal donation URL before building. The button remains disabled when no valid link is configured. The link opens in the default browser.
+
 ## Build and test
 
 Open [SnipSnippedy.xcodeproj](SnipSnippedy.xcodeproj) in Xcode with a macOS 26 or newer SDK. Select the shared **SnipSnippedy** scheme and **My Mac**. Use **Run** to launch or **Test** to run the suite.
