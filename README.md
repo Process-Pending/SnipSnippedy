@@ -49,4 +49,8 @@ For an extracted Apple toolchain, set `SNIP_TOOLCHAIN` to its `CommandLineTools`
 
 See [Security and permissions](docs/SECURITY.md) and the [Testing report](docs/TESTING.md).
 
+## Licence
+
+[MIT](LICENSE). You can use, change and share the code, including commercially, if you keep the copyright notice. The name, icon and Process Pending branding aren't part of that licence.
+
 Developed by [Process Pending](https://processpending.co.uk).
