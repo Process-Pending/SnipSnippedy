@@ -34,7 +34,18 @@ On an Apple Silicon Mac with Xcode or the Apple Command Line Tools and a macOS 2
 ./scripts/package.sh
 ```
 
-The packaging script outputs `dist/SnipSnippedy.dmg` for installation and `dist/SnipSnippedy-app.zip` containing the same app. Releases use an ad hoc signature without an Apple notarisation ticket. On first launch, macOS may require the user to review the app in Privacy & Security.
+The packaging script outputs `dist/SnipSnippedy.dmg` for installation and `dist/SnipSnippedy-app.zip` containing the same app. The default command produces an ad hoc signed local build.
+
+For a public release, use a Developer ID Application identity and an existing notarytool keychain profile.
+
+```bash
+SIGNING_IDENTITY="Developer ID Application: YOUR NAME (TEAMID)" \
+NOTARY_PROFILE="YOUR_NOTARY_PROFILE" ./scripts/package.sh
+```
+
+The script verifies the identity, notarises and staples the app and disk image, and checks Gatekeeper before producing the archives. Keep credentials in the keychain. Never commit passwords, API keys or private signing keys. Use `ALLOW_UNNOTARIZED_SIGNING=1` with a signing identity only for a local signing check. Do not publish that output.
+
+The previously published 1.2.1 download is ad hoc signed and may require a first-launch security review. A notarised release can open normally, subject to macOS security policy. Screen recording permission is still required.
 
 For an extracted Apple toolchain, set `SNIP_TOOLCHAIN` to its `CommandLineTools` directory and `SNIP_SDK` to its `MacOSX*.sdk` directory before invoking either script.
 

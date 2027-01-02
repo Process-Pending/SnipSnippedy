@@ -12,6 +12,18 @@ if [[ "$identity" = "-" && -n "$profile" ]]; then
     exit 2
 fi
 
+if [[ "$identity" != "-" && -z "$profile" && "${ALLOW_UNNOTARIZED_SIGNING:-}" != "1" ]]; then
+    echo "Set NOTARY_PROFILE for distribution. Use ALLOW_UNNOTARIZED_SIGNING=1 only for local signing checks." >&2
+    exit 2
+fi
+if [[ -n "$profile" ]]; then
+    xcrun notarytool history --keychain-profile "$profile" --output-format json >/dev/null
+    if [[ "$identity" = "-" ]]; then
+        echo "A Developer ID Application identity is required." >&2
+        exit 2
+    fi
+fi
+
 # Keep intermediate bundles off synced folders and publish only signed packages.
 temp="$(mktemp -d "${TMPDIR:-/private/tmp}/SnipSnippedy-package.XXXXXXXX")"
 trap 'rm -rf "$temp"' EXIT
@@ -85,9 +97,34 @@ fi
 /usr/bin/codesign --force --sign "$identity" "${signature_options[@]}" \
     --entitlements SnipSnippedy/SnipSnippedy.entitlements "$app"
 /usr/bin/codesign --verify --deep --strict "$app"
+if [[ "$identity" != "-" ]]; then
+    if ! /usr/bin/codesign -dv --verbose=4 "$app" 2>&1 | grep -q '^Authority=Developer ID Application:'; then
+        echo "Distribution signing requires a Developer ID Application certificate." >&2
+        exit 2
+    fi
+fi
 if [[ "$("${lipo_command[@]}" -archs "$app/Contents/MacOS/SnipSnippedy")" != "arm64" ]]; then
     echo "The executable is not an arm64-only build." >&2
     exit 1
+fi
+
+notarize() {
+    local artifact="$1" response="$temp/notary-response.json"
+    xcrun notarytool submit "$artifact" --keychain-profile "$profile" --wait --output-format json > "$response"
+    python3 - "$response" <<'PYNOTARY'
+import json, sys
+result = json.load(open(sys.argv[1]))
+print("Notary submission:", result.get("id"), result.get("status"))
+if result.get("status") != "Accepted":
+    raise SystemExit("Notarisation was not accepted. Check the submission log before publishing.")
+PYNOTARY
+}
+if [[ -n "$profile" ]]; then
+    /usr/bin/ditto -c -k --keepParent "$app" "$temp/notary-app.zip"
+    notarize "$temp/notary-app.zip"
+    xcrun stapler staple "$app"
+    xcrun stapler validate "$app"
+    /usr/sbin/spctl --assess --type execute "$app"
 fi
 
 mkdir -p "$dist"
@@ -99,7 +136,7 @@ if [[ "$identity" != "-" ]]; then
     /usr/bin/codesign --force --sign "$identity" --timestamp "$temp/SnipSnippedy.dmg"
 fi
 if [[ -n "$profile" ]]; then
-    xcrun notarytool submit "$temp/SnipSnippedy.dmg" --keychain-profile "$profile" --wait
+    notarize "$temp/SnipSnippedy.dmg"
     xcrun stapler staple "$temp/SnipSnippedy.dmg"
     xcrun stapler validate "$temp/SnipSnippedy.dmg"
     /usr/sbin/spctl --assess --type open --context context:primary-signature "$temp/SnipSnippedy.dmg"

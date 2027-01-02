@@ -4,7 +4,7 @@
 
 SnipSnippedy asks ScreenCaptureKit for available displays when you request a capture. Once macOS grants access, the shortcut opens the region overlay directly. To manage access, open **System Settings → Privacy & Security → Screen & System Audio Recording**. macOS may ask you to quit and reopen the app after changing the setting.
 
-The ad hoc local build has a signing identity tied to its binary. Installing an updated local build can require a fresh permission grant. An Apple-issued signing identity provides continuity across builds signed with the same identity and bundle identifier.
+An ad hoc local build has a signing identity tied to its binary. Installing an updated local build can require a fresh permission grant. An Apple-issued signing identity provides continuity across builds signed with the same identity and bundle identifier.
 
 The app registers only the configured global shortcut with the system. The shortcut recorder receives keys while its own control has focus. SnipSnippedy asks for no Accessibility, Input Monitoring, microphone or camera permission.
 
@@ -20,6 +20,6 @@ Blur and pixelation replace pixels in the delivered image, but their visual patt
 
 The app has App Sandbox enabled. Its entitlements cover user-selected file access and app-scoped bookmarks. It has no network entitlement. The release packaging script signs with Hardened Runtime and checks the signature and arm64 architecture.
 
-The current release uses an ad hoc signature without an Apple notarisation ticket. macOS may request an individual security review on first launch.
+The published 1.2.1 release uses an ad hoc signature without an Apple notarisation ticket. macOS may request an individual security review on first launch. For a public Developer ID release, provide `SIGNING_IDENTITY` and `NOTARY_PROFILE` to `scripts/package.sh`. The script checks the identity and notarisation status, staples the app and disk image, and assesses the app with Gatekeeper. Credentials stay in the keychain. Screen recording permission remains necessary after installation.
 
 [Apple Support: Safely open apps on your Mac](https://support.apple.com/en-gb/102445)
