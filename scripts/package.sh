@@ -98,7 +98,7 @@ fi
     --entitlements SnipSnippedy/SnipSnippedy.entitlements "$app"
 /usr/bin/codesign --verify --deep --strict "$app"
 if [[ "$identity" != "-" ]]; then
-    if ! /usr/bin/codesign -dv --verbose=4 "$app" 2>&1 | grep -q '^Authority=Developer ID Application:'; then
+    if ! /usr/bin/codesign -dv --verbose=4 "$app" 2>&1 | grep '^Authority=Developer ID Application:' >/dev/null; then
         echo "Distribution signing requires a Developer ID Application certificate." >&2
         exit 2
     fi
